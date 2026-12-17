@@ -65,6 +65,7 @@
 </div>
 
 <script>
+
 function setAuthMode(mode) {
   const login = mode === 'login';
 
@@ -74,14 +75,24 @@ function setAuthMode(mode) {
   document.getElementById('registerAction').style.display =
     login ? 'none' : 'block';
 
-  document.getElementById('loginTab').style.opacity =
-    login ? '1' : '0.6';
+  const loginTab = document.getElementById('loginTab');
+  const registerTab = document.getElementById('registerTab');
 
-  document.getElementById('registerTab').style.opacity =
-    login ? '0.6' : '1';
+  loginTab.style.backgroundColor =
+    login ? '#d94691' : '#eeeeee';
+  loginTab.style.color =
+    login ? '#ffffff' : '#555555';
+
+  registerTab.style.backgroundColor =
+    login ? '#eeeeee' : '#d94691';
+  registerTab.style.color =
+    login ? '#555555' : '#ffffff';
 
   document.getElementById('authMessage').textContent = '';
 }
+
+setAuthMode('login');
+
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
