@@ -13,20 +13,26 @@
 <section id="teacher" class="view"><h2>👩‍🏫 Багшийн dashboard загвар</h2><div class="panel"><p>Нийт хичээл: 6 · Сорилын асуулт: 8</p><div class="progress"><div id="teacherBar"></div></div><p id="teacherText">0% хичээл дууссан</p><small>Багш, сурагчийн жинхэнэ бүртгэл болон cloud мэдээллийн сан дараагийн шатанд холбогдоно.</small></div></section>
 <footer>SPSS QUEST · Суралцах нь адал явдал ✨<br><span id="saveNote">Зочны явц энэ browser-д хадгалагдана.</span></footer></main>
 <div class="authveil" id="authVeil">
- <div class="authcard">
-  <div style="font-size:48px">🧠✨</div><span class="tag">SPSS QUEST-Д ТАВТАЙ МОРИЛ</span>
-  <h2>Суралцах аяллаа эхлүүлье!</h2>
-  <p>Google хаягаараа нэвтэрч ахицаа хадгалах эсвэл бүртгэлгүйгээр зочноор үргэлжлүүлээрэй.</p>
-  <button class="googlebtn" onclick="googleLogin()">🌐 Google / Gmail-ээр нэвтрэх</button>
-  <button class="guestbtn" onclick="continueGuest()">Зочноор үргэлжлүүлэх →</button>
-  <div class="authhint">Зочны явц зөвхөн энэ төхөөрөмжийн browser-д хадгалагдана. Gmail хэрэглэгчийн явц cloud-д хадгалагдана.</div>
-  <button class="authbtn" style="margin-top:12px" onclick="closeAuth()">Хаах</button>
-  <p class="authhint" id="authMessage"></p>
- </div>
+<div class="authcard">
+<div style="font-size:48px">🧠✨</div>
+<span class="tag">SPSS QUEST-Д ТАВТАЙ МОРИЛ</span>
+<h2>Суралцах аяллаа эхлүүлье!</h2>
+<p>Имэйл хаяг болон нууц үгээр бүртгүүлэх эсвэл нэвтэрнэ үү.</p>
+<input id="emailInput" type="email" placeholder="Имэйл хаяг" style="width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">
+<input id="passwordInput" type="password" placeholder="Нууц үг" style="width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">
+<button class="googlebtn" onclick="emailLogin()">Имэйлээр нэвтрэх</button>
+<button class="guestbtn" onclick="emailRegister()">Шинээр бүртгүүлэх</button>
+<p style="margin:12px 0">Эсвэл</p>
+<button class="googlebtn" onclick="googleLogin()">🌐 Google / Gmail-ээр нэвтрэх</button>
+<button class="guestbtn" onclick="continueGuest()">Зочноор үргэлжлүүлэх →</button>
+<div class="authhint">Зочны явц энэ төхөөрөмжийн browser-д хадгалагдана.</div>
+<button class="authbtn" style="margin-top:12px" onclick="closeAuth()">Хаах</button>
+<p class="authhint" id="authMessage"></p>
+</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// Supabase төслийн URL болон anon public key-гээ энд тохируулна.
+// Supabase төслийн URL болон anon public key-гээ энд тохируулна.AA
 // Эдгээрийг Supabase Dashboard → Project Settings → API хэсгээс авна.
 const SUPABASE_URL = "https://fqngsodgrznvfufeiudo.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_C9JcXk3_lKtIDfDLSw_epw_9fIcDolP";
@@ -36,13 +42,65 @@ let currentUser = null;
 function openAuth(){document.getElementById('authVeil').style.display='grid'}
 function closeAuth(){document.getElementById('authVeil').style.display='none'}
 function continueGuest(){closeAuth();document.getElementById('userLabel').textContent='Зочин горим';document.getElementById('saveNote').textContent='Зочны явц энэ browser-д хадгалагдана.'}
-async function googleLogin(){
+async function emailRegister(){
+  const m = document.getElementById('authMessage');
+  const email = document.getElementById('emailInput').value.trim().toLowerCase();
+  const password = document.getElementById('passwordInput').value;
+if(!email.endsWith('@student.humanities.mn')){
+    m.textContent = 'Зөвхөн сургуулийн имэйл хаягаар бүртгүүлнэ үү.';
+    return;
+  }
+  if(password.length < 6){
+    m.textContent = 'Нууц үг хамгийн багадаа 6 тэмдэгт байна.';
+    return;
+  }
+  if(!sb){m.textContent='Supabase холболт хийгдээгүй байна.';return;}
+
+  m.textContent = 'Бүртгэж байна...';
+  const {data,error} = await sb.auth.signUp({
+    email,
+    password,
+    options:{emailRedirectTo:window.location.origin}
+  });
+
+  if(error){
+    m.textContent = 'Бүртгэлийн алдаа: ' + error.message;
+  }else if(data.session){
+    m.textContent = 'Бүртгэл амжилттай!';
+    closeAuth();
+  }else{
+    m.textContent = 'Имэйлээ шалгаж баталгаажуулна уу.';
+  }
+}
+
+async function emailLogin(){
+  const m = document.getElementById('authMessage');
+  const email = document.getElementById('emailInput').value.trim().toLowerCase();
+  const password = document.getElementById('passwordInput').value;
+
+  if(!email || !password){
+    m.textContent = 'Имэйл болон нууц үгээ оруулна уу.';
+    return;
+  }
+  if(!sb){m.textContent='Supabase холболт хийгдээгүй байна.';return;}
+
+  m.textContent = 'Нэвтэрч байна...';
+  const {error} = await sb.auth.signInWithPassword({email,password});
+
+  if(error){
+    m.textContent = 'Нэвтрэхэд алдаа гарлаа: ' + error.message;
+  }else{
+    m.textContent = 'Амжилттай нэвтэрлээ!';
+    closeAuth();
+  }
+}
+
+ async function googleLogin(){
  const m=document.getElementById('authMessage');
  if(!sb){m.textContent='Google нэвтрэлтийг идэвхжүүлэхийн тулд README зааврын дагуу Supabase URL болон anon key оруулна уу.';return}
  m.textContent='Google нэвтрэх цонх нээгдэж байна…';
  const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.href}});
- if(error)m.textContent='Нэвтрэхэд алдаа гарлаа: '+error.message;
-}
+ if(error)m.textContent='Нэвтрэхэд алдаа гарлаа: '+error.message;}
 async function logout(){if(sb)await sb.auth.signOut();currentUser=null;document.getElementById('userLabel').textContent='Зочин горим';document.getElementById('loginOpen').style.display='inline-block';document.getElementById('logoutBtn').style.display='none';document.getElementById('saveNote').textContent='Зочны явц энэ browser-д хадгалагдана.';openAuth()}
 async function syncCloud(){
  if(!sb||!currentUser)return;
