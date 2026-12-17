@@ -12,23 +12,78 @@
 <section id="leaders" class="view"><h2>🏆 Тэргүүлэгчдийн самбар</h2><div class="panel"><p>Жишээ самбар — бодит хэрэглэгчдийн оноо биш.</p><p>🥇 Ану — 620 XP</p><p>🥈 Тэмүүлэн — 540 XP</p><p>🥉 Номин — 480 XP</p><b id="myXP">Чиний оноо: 0 XP</b></div></section>
 <section id="teacher" class="view"><h2>👩‍🏫 Багшийн dashboard загвар</h2><div class="panel"><p>Нийт хичээл: 6 · Сорилын асуулт: 8</p><div class="progress"><div id="teacherBar"></div></div><p id="teacherText">0% хичээл дууссан</p><small>Багш, сурагчийн жинхэнэ бүртгэл болон cloud мэдээллийн сан дараагийн шатанд холбогдоно.</small></div></section>
 <footer>SPSS QUEST · Суралцах нь адал явдал ✨<br><span id="saveNote">Зочны явц энэ browser-д хадгалагдана.</span></footer></main>
+
 <div class="authveil" id="authVeil">
-<div class="authcard">
-<div style="font-size:48px">🧠✨</div>
-<span class="tag">SPSS QUEST-Д ТАВТАЙ МОРИЛ</span>
-<h2>Суралцах аяллаа эхлүүлье!</h2>
-<p>Сургуулийн имэйл хаягаар нэвтэрнэ үү.</p>
-<input id="emailInput" type="email" placeholder="Имэйл хаяг" style="width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">
-<input id="passwordInput" type="password" placeholder="Нууц үг" style="width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">
-<button class="guestbtn" onclick="emailRegister()">Нэвтрэх</button>
-<p style="margin:12px 0">Эсвэл</p>
-<button class="googlebtn" onclick="googleLogin()">🌐 Google / Gmail-ээр нэвтрэх</button>
-<button class="guestbtn" onclick="continueGuest()">Зочноор үргэлжлүүлэх →</button>
-<div class="authhint">Зочны явц энэ төхөөрөмжийн browser-д хадгалагдана.</div>
-<button class="authbtn" style="margin-top:12px" onclick="closeAuth()">Хаах</button>
-<p class="authhint" id="authMessage"></p>
+  <div class="authcard">
+    <div style="font-size:48px">🧠✨</div>
+    <span class="tag">SPSS QUEST-Д ТАВТАЙ МОРИЛ</span>
+    <h2>Суралцах аяллаа эхлүүлье!</h2>
+    <p>Сургуулийн имэйл хаягаар нэвтэрнэ үү.</p>
+
+    <div style="display:flex;gap:8px;margin:15px 0">
+      <button id="loginTab" class="googlebtn"
+        onclick="setAuthMode('login')">Нэвтрэх</button>
+      <button id="registerTab" class="guestbtn"
+        onclick="setAuthMode('register')">Бүртгүүлэх</button>
+    </div>
+
+    <input id="emailInput" type="email"
+      placeholder="Сургуулийн имэйл хаяг"
+      style="width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">
+
+    <input id="passwordInput" type="password"
+      placeholder="Нууц үг"
+      style="width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">
+
+    <button id="loginAction" class="guestbtn"
+      onclick="emailLogin()">Нэвтрэх</button>
+
+    <button id="registerAction" class="guestbtn"
+      onclick="emailRegister()" style="display:none">
+      Бүртгэл үүсгэх
+    </button>
+
+    <p style="margin:12px 0">Эсвэл</p>
+
+    <button class="googlebtn" onclick="googleLogin()">
+      🌐 Google / Gmail-ээр нэвтрэх
+    </button>
+
+    <button class="guestbtn" onclick="continueGuest()">
+      Зочноор үргэлжлүүлэх →
+    </button>
+
+    <div class="authhint">
+      Зочны явц энэ төхөөрөмжийн browser-д хадгалагдана.
+    </div>
+
+    <button class="authbtn" style="margin-top:12px"
+      onclick="closeAuth()">Хаах</button>
+
+    <p class="authhint" id="authMessage"></p>
+  </div>
 </div>
-</div>
+
+<script>
+function setAuthMode(mode) {
+  const login = mode === 'login';
+
+  document.getElementById('loginAction').style.display =
+    login ? 'block' : 'none';
+
+  document.getElementById('registerAction').style.display =
+    login ? 'none' : 'block';
+
+  document.getElementById('loginTab').style.opacity =
+    login ? '1' : '0.6';
+
+  document.getElementById('registerTab').style.opacity =
+    login ? '0.6' : '1';
+
+  document.getElementById('authMessage').textContent = '';
+}
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // Supabase төслийн URL болон anon public key-гээ энд тохируулна.AA
