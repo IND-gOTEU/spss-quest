@@ -147,6 +147,10 @@ async function emailLogin(){
     m.textContent = 'Имэйл болон нууц үгээ оруулна уу.';
     return;
   }
+    if(!email.endsWith('@student.humanities.mn')){
+    m.textContent = 'Зөвхөн @student.humanities.mn сургуулийн имэйлээр нэвтэрнэ үү.';
+    return;
+  }
   if(!sb){m.textContent='Supabase холболт хийгдээгүй байна.';return;}
 
   m.textContent = 'Нэвтэрч байна...';
@@ -176,7 +180,7 @@ async function syncCloud(){
  await sb.from('profiles').upsert({id:currentUser.id,display_name:currentUser.user_metadata?.full_name||currentUser.email?.split('@')[0]||'Суралцагч',xp:s.xp});
  for(const i of s.done){await sb.from('lesson_progress').upsert({user_id:currentUser.id,lesson_id:i+1},{onConflict:'user_id,lesson_id'})}
  localStorage.setItem('sq3',JSON.stringify(s));render();lessons();
- document.getElementById('saveNote').textContent='Google аккаунтаар нэвтэрсэн · Ахиц cloud-д хадгалагдана.';
+ document.getElementById('saveNote').textContent='Аккаунтаар нэвтэрсэн · Ахиц cloud-д хадгалагдана.';
 }
 async function initAuth(){
  if(!sb)return;
